@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<title>Cripto PRO</title>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<style>
+body {
+  font-family: Arial;
+  background: linear-gradient(135deg, #141e30, #243b55);
+  color: white;
+  text-align: center;
+}
+
+.container {
+  max-width: 420px;
+  margin: auto;
+  padding: 20px;
+  background: rgba(255,255,255,0.05);
+  border-radius: 15px;
+}
+
+select, input, button {
+  width: 90%;
+  padding: 12px;
+  margin: 10px;
+  border-radius: 10px;
+  border: none;
+}
+
+button {
+  background: #00ffcc;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+canvas {
+  margin-top: 20px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+  <h2>🚀 Cripto PRO</h2>
+
+  <select id="crypto">
+    <option value="bitcoin">Bitcoin</option>
+    <option value="ethereum">Ethereum</option>
+    <option value="binancecoin">BNB</option>
+    <option value="solana">Solana</option>
+    <option value="cardano">Cardano</option>
+    <option value="ripple">XRP</option>
+    <option value="dogecoin">Dogecoin</option>
+    <option value="polygon">Polygon</option>
+    <option value="litecoin">Litecoin</option>
+    <option value="tron">Tron</option>
+  </select>
+
+  <input type="number" id="valor" placeholder="Digite a quantidade">
+
+  <button onclick="converter()">Converter</button>
+
+  <h3 id="resultado">R$ 0,00</h3>
+
+  <button onclick="carregarGrafico()">Ver gráfico</button>
+
+  <canvas id="grafico"></canvas>
+</div>
+
+<script>
+let chart;
+
+async function converter() {
+  let crypto = document.getElementById("crypto").value;
+  let valor = document.getElementById("valor").value;
+
+  if (!valor) return alert("Digite um valor");
+
+  let res = await fetch(
+    `https://api.coingecko.com/api/v3/simple/price?ids=${crypto}&vs_currencies=brl`
+  );
+  let data = await res.json();
+
+  let preco = data[crypto].brl;
+  let total = valor * preco;
+
+  document.getElementById("resultado").innerText =
+    "R$ " + total.toFixed(2);
+}
+
+async function carregarGrafico() {
+  let crypto = document.getElementById("crypto").value;
+
+  let res = await fetch(
+    `https://api.coingecko.com/api/v3/coins/${crypto}/market_chart?vs_currency=brl&days=7`
+  );
+  let data = await res.json();
+
+  let labels = data.prices.map(p => {
+    let date = new Date(p[0]);
+    return date.toLocaleDateString();
+  });
+
+  let valores = data.prices.map(p => p[1]);
+
+  let ctx = document.getElementById("grafico").getContext("2d");
+
+  if (chart) chart.destroy();
+
+  chart = new Chart(ctx, {
+    type: "line",
+    data: {
+      labels: labels,
+      datasets: [{
+        label: "Preço (R$)",
+        data: valores,
+        borderWidth: 2
+      }]
+    }
+  });
+}
+</script>
+
+</body>
+</html>
